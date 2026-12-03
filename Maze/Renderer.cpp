@@ -7,9 +7,11 @@
 #endif
 
 #include <algorithm>
+#include <chrono>
 #include <iostream>
 #include <memory>
 #include <string_view>
+#include <thread>
 
 namespace maze {
 namespace {
@@ -20,7 +22,9 @@ enum class Color {
     Yellow,
     Red,
     Blue,
-    White
+    White,
+    Magenta,
+    Cyan
 };
 
 void setColor(Color color) {
@@ -33,6 +37,8 @@ void setColor(Color color) {
     case Color::Red: value = FOREGROUND_RED | FOREGROUND_INTENSITY; break;
     case Color::Blue: value = FOREGROUND_BLUE | FOREGROUND_INTENSITY; break;
     case Color::White: value = defaultColor | FOREGROUND_INTENSITY; break;
+    case Color::Magenta: value = FOREGROUND_RED | FOREGROUND_BLUE | FOREGROUND_INTENSITY; break;
+    case Color::Cyan: value = FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY; break;
     case Color::Default: break;
     }
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), value);
@@ -45,6 +51,8 @@ void setColor(Color color) {
     case Color::Red: std::cout << "\033[31m"; break;
     case Color::Blue: std::cout << "\033[34m"; break;
     case Color::White: std::cout << "\033[37m"; break;
+    case Color::Magenta: std::cout << "\033[35m"; break;
+    case Color::Cyan: std::cout << "\033[36m"; break;
     case Color::Default: break;
     }
 #endif
@@ -102,8 +110,11 @@ Renderer::Renderer() : implementation_(std::make_unique<Impl>()) {}
 Renderer::~Renderer() = default;
 
 void Renderer::render(const Maze& maze, const Player& player,
-                      const std::vector<Enemy>& enemies) const {
+                      const std::vector<Enemy>& enemies, int level, std::uint32_t seed,
+                      GenerationAlgorithm algorithm, Difficulty difficulty) const {
     implementation_->clear();
+    std::cout << "LEVEL " << level << "  SEED " << seed << "  "
+              << algorithmName(algorithm) << "  " << difficultyName(difficulty) << '\n';
     for (int y = 0; y < maze.height(); ++y) {
         for (int x = 0; x < maze.width(); ++x) {
             const Position position{x, y};
@@ -147,6 +158,18 @@ void Renderer::render(const Maze& maze, const Player& player,
                     setColor(Color::Yellow);
                     std::cout << '.';
                     break;
+                case CellType::Treasure:
+                    setColor(Color::Magenta);
+                    std::cout << '$';
+                    break;
+                case CellType::Bonus:
+                    setColor(Color::Cyan);
+                    std::cout << '+';
+                    break;
+                case CellType::SecretRoom:
+                    setColor(Color::Magenta);
+                    std::cout << '?';
+                    break;
                 }
             }
         }
@@ -157,7 +180,13 @@ void Renderer::render(const Maze& maze, const Player& player,
         }
         std::cout << '\n';
     }
-    std::cout << "Arrows: move  Enter/Esc/Space/Q: quit" << std::flush;
+    std::cout << "Arrows: move  Enter/Esc/Space/Q: menu  . coin  $ treasure  + health  ? secret"
+              << std::flush;
+}
+
+void Renderer::showLevelComplete(int nextLevel) const {
+    std::cout << "\nLevel complete! Preparing level " << nextLevel << "...\n" << std::flush;
+    std::this_thread::sleep_for(std::chrono::milliseconds(1200));
 }
 
 void Renderer::showResult(bool won) const {
@@ -173,10 +202,10 @@ bool Renderer::askToPlayAgain() const {
 #ifdef _WIN32
     return MessageBoxA(nullptr, "Want to play again?", "Maze", MB_YESNO) == IDYES;
 #else
-    std::cout << "Play again? [y/N] " << std::flush;
-    char answer{};
-    std::cin >> answer;
-    return answer == 'y' || answer == 'Y';
+    std::cout << "Return to main menu? [y/N] " << std::flush;
+    std::string answer;
+    std::getline(std::cin, answer);
+    return answer == "y" || answer == "Y";
 #endif
 }
 

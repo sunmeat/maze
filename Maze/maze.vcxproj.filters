@@ -20,9 +20,11 @@
     </ClCompile>
     <ClCompile Include="Game.cpp"><Filter>Исходные файлы</Filter></ClCompile>
     <ClCompile Include="InputHandler.cpp"><Filter>Исходные файлы</Filter></ClCompile>
+    <ClCompile Include="MainMenu.cpp"><Filter>Исходные файлы</Filter></ClCompile>
     <ClCompile Include="Maze.cpp"><Filter>Исходные файлы</Filter></ClCompile>
     <ClCompile Include="Player.cpp"><Filter>Исходные файлы</Filter></ClCompile>
     <ClCompile Include="Renderer.cpp"><Filter>Исходные файлы</Filter></ClCompile>
+    <ClCompile Include="WorldGenerator.cpp"><Filter>Исходные файлы</Filter></ClCompile>
     <ClCompile Include="main.cpp"><Filter>Исходные файлы</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -30,9 +32,12 @@
     <ClInclude Include="Game.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
     <ClInclude Include="GameConfig.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
     <ClInclude Include="InputHandler.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
+    <ClInclude Include="MainMenu.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
     <ClInclude Include="Maze.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
     <ClInclude Include="Player.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
     <ClInclude Include="Position.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
+    <ClInclude Include="Random.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
     <ClInclude Include="Renderer.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
+    <ClInclude Include="WorldGenerator.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
   </ItemGroup>
 </Project>
