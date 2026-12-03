@@ -142,9 +142,11 @@
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="InputHandler.cpp" />
+    <ClCompile Include="MainMenu.cpp" />
     <ClCompile Include="Maze.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="Renderer.cpp" />
+    <ClCompile Include="WorldGenerator.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -152,10 +154,13 @@
     <ClInclude Include="Game.hpp" />
     <ClInclude Include="GameConfig.hpp" />
     <ClInclude Include="InputHandler.hpp" />
+    <ClInclude Include="MainMenu.hpp" />
     <ClInclude Include="Maze.hpp" />
     <ClInclude Include="Player.hpp" />
     <ClInclude Include="Position.hpp" />
+    <ClInclude Include="Random.hpp" />
     <ClInclude Include="Renderer.hpp" />
+    <ClInclude Include="WorldGenerator.hpp" />
   </ItemGroup>
   <ItemDefinitionGroup>
     <ClCompile>

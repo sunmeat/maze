@@ -5,6 +5,7 @@
 #include <array>
 #include <chrono>
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <thread>
 #include <utility>
@@ -12,8 +13,9 @@
 namespace maze {
 namespace {
 
-Maze createMaze(const GameConfig& config, std::mt19937& random) {
-    return Maze(config, random);
+GameConfig withSeed(GameConfig config, std::uint32_t seed) {
+    config.seed = seed;
+    return config;
 }
 
 std::vector<Enemy> createEnemies(Maze& maze) {
@@ -33,12 +35,27 @@ void validateGameConfig(const GameConfig& config) {
     }
 }
 
+WorldSettings settingsFromConfig(const GameConfig& config, std::uint32_t seed) {
+    return {config.width, config.height, config.algorithm, config.difficulty, seed};
+}
+
 } // namespace
 
+Game::Game(WorldSettings settings)
+    : campaignSettings_(settings),
+      config_(makeLevelConfig(settings, 1)),
+      random_(config_.seed),
+      maze_(config_, random_),
+      player_(config_.start, config_.initialHealth),
+      enemies_(createEnemies(maze_)) {
+    validateGameConfig(config_);
+}
+
 Game::Game(GameConfig config, std::uint32_t seed)
-    : config_(config),
+    : campaignSettings_(settingsFromConfig(config, seed)),
+      config_(withSeed(config, seed)),
       random_(seed),
-      maze_(createMaze(config_, random_)),
+      maze_(config_, random_),
       player_(config_.start, config_.initialHealth),
       enemies_(createEnemies(maze_)) {
     validateGameConfig(config_);
@@ -46,12 +63,30 @@ Game::Game(GameConfig config, std::uint32_t seed)
 
 Game::Game(GameConfig config, Maze maze, Player player, std::vector<Enemy> enemies,
            std::uint32_t seed)
-    : config_(config),
+    : campaignSettings_(settingsFromConfig(config, seed)),
+      config_(withSeed(config, seed)),
       random_(seed),
       maze_(std::move(maze)),
       player_(std::move(player)),
       enemies_(std::move(enemies)) {
     validateGameConfig(config_);
+}
+
+void Game::advanceLevel() {
+    if (status_ != GameStatus::Won) {
+        return;
+    }
+    const int earnedCoins = player_.coins();
+    const int nextLevel = config_.level == std::numeric_limits<int>::max()
+        ? config_.level
+        : config_.level + 1;
+    config_ = makeLevelConfig(campaignSettings_, nextLevel);
+    random_.seed(config_.seed);
+    maze_ = Maze(config_, random_);
+    player_ = Player(config_.start, config_.initialHealth);
+    player_.collectCoins(earnedCoins);
+    enemies_ = createEnemies(maze_);
+    status_ = GameStatus::Running;
 }
 
 void Game::handleInput(InputAction action) {
@@ -77,6 +112,10 @@ void Game::movePlayer(Direction direction) {
     resolvePlayerCollision();
     if (maze_.collectCoin(destination)) {
         player_.collectCoin();
+    }
+    player_.collectCoins(maze_.collectTreasure(destination));
+    if (maze_.collectBonus(destination)) {
+        player_.heal(25);
     }
     checkGameStatus();
 }
@@ -158,7 +197,8 @@ GameStatus Game::run(InputHandler& input, const Renderer& renderer) {
         }
 
         if (now >= nextRender) {
-            renderer.render(maze_, player_, enemies_);
+            renderer.render(maze_, player_, enemies_, config_.level, config_.seed,
+                            config_.algorithm, config_.difficulty);
             nextRender = now + renderInterval;
         }
         if (status_ == GameStatus::Running) {
